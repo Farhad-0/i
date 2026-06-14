@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>داشبورد مدیر</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 15px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    h1 { color: #333; margin: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th { background: #336699; color: white; }
+    .pending { background: #fff3cd; }
+    .new-row { animation: highlight 3s; }
+    @keyframes highlight { from { background: #d4edda; } to { background: white; } }
+    .status { font-weight: bold; }
+
+    .clear-btn {
+      padding: 10px 18px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .clear-btn:hover {
+      background: #c82333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>📊 داشبورد مدیر - زنده</h1>
+      <button class="clear-btn" onclick="clearAllData()">🗑️ پاک کردن لیست</button>
+    </div>
+    <p style="text-align:center; color:#28a745;">✅ اطلاعات به صورت لحظه‌ای نمایش داده می‌شود</p>
+    
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>شماره تلفن</th>
+          <th>کد تأیید</th>
+          <th>زمان ثبت</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const tbody = document.querySelector('#dataTable tbody');
+
+    function loadData() {
+      const submissions = JSON.parse(localStorage.getItem('submissions')) || [];
+      tbody.innerHTML = '';
+
+      if (submissions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">هنوز هیچ اطلاعاتی ثبت نشده است.</td></tr>`;
+        return;
+      }
+
+      submissions.forEach(item => {
+        const row = document.createElement('tr');
+        if (item.status === "pending") row.classList.add('pending');
+        if (item.status === "submitted") row.classList.add('new-row');
+
+        row.innerHTML = `
+          <td>${item.phone}</td>
+          <td>${item.code || '—'}</td>
+          <td>${item.time}</td>
+          <td class="status">${getStatus(item.status)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function getStatus(status) {
+      if (status === "pending") return "⏳ در انتظار کد";
+      if (status === "submitted") return "✅ ثبت شد";
+      if (status === "confirmed") return "🔵 تأیید شده";
+      return "—";
+    }
+
+    // بروزرسانی خودکار هر ۱ ثانیه
+    setInterval(loadData, 1000);
+    loadData();
+
+    // پاک کردن کل لیست
+    function clearAllData() {
+      if (confirm("⚠️ آیا مطمئن هستید که می‌خواهید تمام لیست را پاک کنید؟\nاین عملیات قابل بازگشت نیست!")) {
+        localStorage.removeItem('submissions');
+        loadData();
+        alert("✅ لیست با موفقیت پاک شد.");
+      }
+    }
+  </script>
+
+</body>
+</html>
